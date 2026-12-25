@@ -1,0 +1,2842 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="FINALLY 排隊" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>FINALLY · 花莉廚房 現場取籌系統</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+      --slate-950: #020617;
+      --amber-50: #fffbeb;
+      --amber-100: #fef3c7;
+      --amber-200: #fde68a;
+      --amber-400: #fbbf24;
+      --amber-500: #f59e0b;
+      --amber-600: #d97706;
+      --amber-800: #92400e;
+      --amber-900: #78350f;
+      --amber-950: #451a03;
+      --sky-50: #f0f9ff;
+      --sky-100: #e0f2fe;
+      --sky-200: #bae6fd;
+      --sky-400: #38bdf8;
+      --sky-500: #0ea5e9;
+      --sky-800: #075985;
+      --emerald-50: #ecfdf5;
+      --emerald-100: #d1fae5;
+      --emerald-200: #a7f3d0;
+      --emerald-400: #34d399;
+      --emerald-500: #10b981;
+      --emerald-600: #059669;
+      --emerald-700: #047857;
+      --emerald-800: #065f46;
+      --emerald-900: #064e3b;
+      --blue-50: #eff6ff;
+      --blue-100: #dbeafe;
+      --blue-200: #bfdbfe;
+      --blue-500: #3b82f6;
+      --blue-600: #2563eb;
+      --blue-700: #1d4ed8;
+      --blue-950: #172554;
+      --rose-50: #fff1f2;
+      --rose-100: #ffe4e6;
+      --rose-200: #fecdd3;
+      --rose-500: #f43f5e;
+      --rose-600: #e11d48;
+      --rose-700: #be123c;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "PingFang TC", "Noto Sans CJK TC", "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      background-color: var(--slate-100);
+      color: var(--slate-800);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    .icon {
+      width: 16px;
+      height: 16px;
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+    .icon-sm {
+      width: 14px;
+      height: 14px;
+    }
+    .icon-lg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* App Shell */
+    #app-shell {
+      max-width: 448px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--slate-50);
+      overflow: hidden;
+    }
+
+    @media (min-width: 768px) {
+      #app-shell {
+        max-width: 896px;
+        margin: 16px auto;
+        min-height: calc(100vh - 32px);
+        border-radius: 24px;
+        box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
+        border: 1px solid var(--slate-200);
+      }
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--slate-900);
+      color: #ffffff;
+      padding: 16px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-group {
+      min-width: 0;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: #ffffff;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--slate-700);
+      padding: 2px;
+    }
+
+    .header-logo-wrap.fallback-bg {
+      background: var(--amber-500);
+      color: var(--slate-950);
+      border-color: var(--amber-500);
+    }
+
+    .header-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .shop-title {
+      font-size: 16px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (min-width: 640px) {
+      .shop-title { font-size: 18px; }
+    }
+
+    .clock-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    #live-clock {
+      font-size: 12px;
+      color: var(--slate-300);
+      letter-spacing: -0.02em;
+    }
+
+    .offline-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      white-space: nowrap;
+    }
+
+    .printer-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--slate-800);
+      color: #ffffff;
+      border: 1px solid var(--slate-700);
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+
+    .printer-pill:hover {
+      background: var(--slate-700);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .dot-emerald { background: var(--emerald-400); }
+    .dot-amber { background: var(--amber-400); }
+    .dot-sky { background: var(--sky-400); }
+
+    /* Nav Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+      background: rgba(30, 41, 59, 0.85);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .nav-tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate-300);
+      transition: all 0.15s;
+    }
+
+    @media (min-width: 640px) {
+      .nav-tab-btn { font-size: 14px; }
+    }
+
+    .nav-tab-btn:hover {
+      color: #ffffff;
+    }
+
+    .nav-tab-btn.active {
+      background: #ffffff;
+      color: var(--slate-900);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+
+    .nav-badge {
+      padding: 1px 6px;
+      font-size: 10px;
+      border-radius: 999px;
+      background: var(--amber-500);
+      color: var(--slate-950);
+      font-weight: 700;
+    }
+
+    /* Main Content */
+    .app-main {
+      flex: 1;
+      padding: 16px 16px 32px;
+      overflow-y: auto;
+    }
+
+    /* Issue Grid */
+    .issue-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (min-width: 768px) {
+      .issue-grid {
+        grid-template-columns: 7fr 5fr;
+      }
+    }
+
+    .section-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--slate-900);
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--slate-500);
+      margin-top: 2px;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      background: #ffffff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--slate-200);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate-700);
+      white-space: nowrap;
+    }
+
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--amber-500);
+      cursor: pointer;
+    }
+
+    /* Category Buttons */
+    .cat-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .cat-btn {
+      width: 100%;
+      text-align: left;
+      padding: 16px;
+      border-radius: 16px;
+      border: 2px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.1s, border-color 0.15s;
+    }
+
+    .cat-btn:active {
+      transform: scale(0.99);
+    }
+
+    .cat-btn.theme-amber { background: var(--amber-50); border-color: var(--amber-200); }
+    .cat-btn.theme-amber:hover { border-color: var(--amber-400); }
+    .cat-btn.theme-sky { background: var(--sky-50); border-color: var(--sky-200); }
+    .cat-btn.theme-sky:hover { border-color: var(--sky-400); }
+    .cat-btn.theme-emerald { background: var(--emerald-50); border-color: var(--emerald-200); }
+    .cat-btn.theme-emerald:hover { border-color: var(--emerald-400); }
+
+    .cat-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .cat-icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 900;
+      flex-shrink: 0;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .bg-amber { background: var(--amber-500); }
+    .bg-sky { background: var(--sky-500); }
+    .bg-emerald { background: var(--emerald-500); }
+
+    .cat-name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cat-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--slate-900);
+    }
+
+    .cat-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .badge-amber { background: var(--amber-100); color: var(--amber-800); }
+    .badge-sky { background: var(--sky-100); color: var(--sky-800); }
+    .badge-emerald { background: var(--emerald-100); color: var(--emerald-800); }
+
+    .cat-desc {
+      font-size: 12px;
+      color: var(--slate-500);
+      margin-top: 2px;
+    }
+
+    .cat-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .cat-next-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--slate-400);
+    }
+
+    .cat-next-num {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--slate-900);
+    }
+
+    /* Stats Strip */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .stat-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 12px;
+      border: 1px solid var(--slate-200);
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--slate-500);
+      font-weight: 500;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      margin-top: 2px;
+      color: var(--slate-900);
+    }
+
+    .stat-value.amber { color: var(--amber-600); }
+    .stat-value.muted { color: var(--slate-700); }
+
+    /* Thermal Receipt Preview Panel */
+    .preview-shell {
+      background: rgba(226, 232, 240, 0.72);
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid rgba(203, 213, 225, 0.7);
+    }
+
+    .preview-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .preview-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--slate-600);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .paper-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--slate-600);
+      border: 1px solid var(--slate-200);
+    }
+
+    .receipt-wrap {
+      padding: 8px 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .receipt-paper {
+      position: relative;
+      width: 100%;
+      max-width: 260px;
+      background: #ffffff;
+      padding: 20px 16px;
+      text-align: center;
+      color: var(--slate-900);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.1), 0 4px 10px -2px rgba(15, 23, 42, 0.05);
+    }
+
+    .receipt-paper::before,
+    .receipt-paper::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background-size: 16px 8px;
+      background-repeat: repeat-x;
+    }
+    .receipt-paper::before {
+      top: -8px;
+      background-image: radial-gradient(circle at 8px 0, transparent 5px, #ffffff 5.5px);
+    }
+    .receipt-paper::after {
+      bottom: -8px;
+      background-image: radial-gradient(circle at 8px 8px, transparent 5px, #ffffff 5.5px);
+    }
+
+    .receipt-logo-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .receipt-logo-wrap img {
+      width: 80px;
+      height: 80px;
+      object-fit: contain;
+      filter: grayscale(100%) contrast(130%);
+    }
+
+    .receipt-shop {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .receipt-cat {
+      font-size: 12px;
+      color: var(--slate-500);
+      margin-top: 2px;
+    }
+
+    .receipt-dashed {
+      border-top: 1.5px dashed var(--slate-300);
+      margin: 12px 0;
+    }
+
+    .receipt-num-label {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--slate-400);
+      font-weight: 600;
+    }
+
+    .receipt-num {
+      font-size: 46px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      line-height: 1.15;
+      margin: 6px 0;
+      color: var(--slate-950);
+    }
+
+    .receipt-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--slate-700);
+    }
+
+    .receipt-meta-row {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .receipt-meta-key {
+      color: var(--slate-500);
+    }
+
+    .receipt-meta-val {
+      font-weight: 600;
+    }
+
+    .receipt-footer {
+      font-size: 11px;
+      color: var(--slate-500);
+      line-height: 1.5;
+    }
+
+    .preview-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-dark { background: var(--slate-900); color: #ffffff; }
+    .btn-dark:hover { background: var(--slate-800); }
+
+    .btn-white { background: #ffffff; color: var(--slate-800); border: 1px solid var(--slate-300); }
+    .btn-white:hover { background: var(--slate-100); }
+
+    .btn-amber { background: var(--amber-500); color: var(--slate-950); font-weight: 800; }
+    .btn-amber:hover { background: var(--amber-400); }
+
+    .btn-slate { background: var(--slate-800); color: #ffffff; }
+    .btn-slate:hover { background: var(--slate-700); }
+
+    .btn-emerald { background: var(--emerald-600); color: #ffffff; }
+    .btn-emerald:hover { background: var(--emerald-500); }
+
+    .btn-rose { background: var(--rose-600); color: #ffffff; }
+    .btn-rose:hover { background: var(--rose-500); }
+
+    .btn-blue { background: var(--blue-600); color: #ffffff; }
+    .btn-blue:hover { background: var(--blue-700); }
+
+    .btn-soft-emerald { background: var(--emerald-50); color: var(--emerald-700); border: 1px solid var(--emerald-200); }
+    .btn-soft-emerald:hover { background: var(--emerald-100); }
+
+    .btn-soft-rose { background: var(--rose-50); color: var(--rose-700); border: 1px solid var(--rose-200); }
+    .btn-soft-rose:hover { background: var(--rose-100); }
+
+    .btn-soft-slate { background: var(--slate-100); color: var(--slate-700); }
+    .btn-soft-slate:hover { background: var(--slate-200); }
+
+    .btn-sm {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Queue Management Tab */
+    .calling-banner {
+      background: var(--slate-900);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 16px 20px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+    }
+
+    .calling-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .calling-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--amber-400);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .calling-body {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .calling-body {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+    }
+
+    .calling-number {
+      font-size: 42px;
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: 0.04em;
+    }
+
+    .calling-meta {
+      font-size: 12px;
+      color: var(--slate-300);
+      margin-top: 4px;
+    }
+
+    .calling-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .filter-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #ffffff;
+      color: var(--slate-600);
+      border: 1px solid var(--slate-200);
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .filter-btn.active {
+      background: var(--slate-900);
+      color: #ffffff;
+      border-color: var(--slate-900);
+    }
+
+    .reset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--rose-600);
+      background: var(--rose-50);
+      border: 1px solid var(--rose-200);
+    }
+    .reset-btn:hover { background: var(--rose-100); }
+
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ticket-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 14px;
+      border: 1px solid var(--slate-200);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .ticket-card {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .ticket-card.calling {
+      border-color: var(--blue-500);
+      box-shadow: 0 0 0 3px var(--blue-100);
+    }
+
+    .ticket-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ticket-code-box {
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--slate-100);
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--slate-900);
+      min-width: 76px;
+      text-align: center;
+    }
+
+    .ticket-info-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ticket-cat-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--slate-800);
+    }
+
+    .status-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .st-waiting { background: var(--amber-100); color: var(--amber-800); }
+    .st-calling { background: var(--blue-600); color: #ffffff; }
+    .st-seated { background: var(--emerald-100); color: var(--emerald-800); }
+    .st-skipped { background: var(--rose-100); color: var(--rose-700); }
+
+    .ticket-time {
+      font-size: 11px;
+      color: var(--slate-500);
+      margin-top: 4px;
+    }
+
+    .ticket-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .empty-box {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 32px 16px;
+      text-align: center;
+      border: 1px solid var(--slate-200);
+      color: var(--slate-400);
+    }
+
+    /* Settings Cards */
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 16px 20px;
+      border: 1px solid var(--slate-200);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--slate-900);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .print-modes-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .print-modes-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .print-mode-btn {
+      text-align: left;
+      padding: 12px;
+      border-radius: 12px;
+      border: 2px solid var(--slate-200);
+      background: #ffffff;
+      transition: all 0.15s;
+    }
+
+    .print-mode-btn:hover {
+      border-color: var(--slate-300);
+    }
+
+    .print-mode-btn.selected {
+      border-color: var(--amber-500);
+      background: rgba(255, 251, 235, 0.7);
+    }
+
+    .mode-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--slate-900);
+    }
+
+    .mode-desc {
+      font-size: 11px;
+      color: var(--slate-500);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .info-panel {
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 12px;
+    }
+    .info-panel.blue { background: var(--blue-50); border: 1px solid var(--blue-200); color: var(--blue-950); }
+    .info-panel.emerald { background: var(--emerald-50); border: 1px solid var(--emerald-200); color: var(--emerald-900); }
+    .info-panel.slate { background: var(--slate-50); border: 1px solid var(--slate-200); color: var(--slate-800); }
+    .info-panel.amber { background: var(--amber-50); border: 1px solid var(--amber-200); color: var(--amber-950); }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--slate-700);
+      margin-bottom: 4px;
+    }
+
+    .field-input, .field-select {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--slate-300);
+      background: #ffffff;
+      padding: 8px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field-input:focus, .field-select:focus {
+      border-color: var(--amber-500);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+    }
+
+    .check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-top: 4px;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate-700);
+    }
+
+    .logo-settings-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .logo-thumb-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      padding: 4px;
+    }
+
+    .logo-thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .logo-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .logo-variant-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--slate-300);
+      background: #ffffff;
+      color: var(--slate-700);
+    }
+
+    .logo-variant-btn.active {
+      border-color: var(--amber-500);
+      background: var(--amber-500);
+      color: var(--slate-950);
+    }
+
+    .upload-label {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--slate-300);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--slate-700);
+      cursor: pointer;
+    }
+    .upload-label:hover { background: var(--slate-100); }
+
+    .tips-list {
+      padding-left: 18px;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      line-height: 1.55;
+      color: var(--amber-900);
+    }
+
+    /* Toast & Modal */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #toast-container {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      width: 90%;
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 12px 16px;
+      border-radius: 12px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      animation: fadeSlideUp 0.2s ease-out forwards;
+      pointer-events: auto;
+    }
+    .toast-info { background: var(--slate-900); }
+    .toast-success { background: var(--emerald-600); }
+    .toast-error { background: var(--rose-600); }
+
+    #confirm-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 380px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      animation: fadeSlideUp 0.2s ease-out forwards;
+    }
+
+    .modal-body {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .modal-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: var(--rose-100);
+      color: var(--rose-600);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    /* Print Area */
+    #print-area {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        margin: 0;
+        size: auto;
+      }
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+      #app-shell, #toast-container, #confirm-modal {
+        display: none !important;
+      }
+      #print-area {
+        display: block !important;
+        margin: 0 auto;
+        padding: 4mm 3mm 8mm 3mm;
+        color: #000000 !important;
+        background: #ffffff !important;
+        font-family: "PingFang HK", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
+        text-align: center;
+      }
+      #print-area.paper-58 { width: 58mm; }
+      #print-area.paper-80 { width: 80mm; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Main App Shell -->
+  <div id="app-shell">
+
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand-group">
+          <div class="brand-row">
+            <span id="header-logo-wrap" class="header-logo-wrap">
+              <img id="header-logo-img" src="" alt="FINALLY Logo" />
+              <svg id="header-logo-fallback" class="icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+            </span>
+            <h1 id="header-shop-name" class="shop-title">FINALLY · 花莉廚房</h1>
+          </div>
+          <div class="clock-row">
+            <p id="live-clock" class="mono">載入時間中...</p>
+          </div>
+        </div>
+
+        <button id="btn-header-printer" type="button" class="printer-pill">
+          <span id="printer-status-dot" class="status-dot dot-emerald"></span>
+          <span id="printer-status-label">系統列印</span>
+        </button>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="nav-tabs" aria-label="主要功能選單">
+        <button type="button" data-tab="issue" class="nav-tab-btn active">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+          <span>取籌派號</span>
+        </button>
+        <button type="button" data-tab="manage" class="nav-tab-btn">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span>叫號管理</span>
+          <span id="badge-waiting-count" class="nav-badge">0</span>
+        </button>
+        <button type="button" data-tab="settings" class="nav-tab-btn">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+          <span>打印機設定</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+
+      <!-- TAB 1: ISSUE TICKET -->
+      <section id="tab-issue" class="tab-panel">
+        <div class="issue-grid">
+
+          <!-- Left: Issue Buttons -->
+          <div class="section-stack">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">點擊組別即時派籌</h2>
+                <p id="auto-print-hint" class="section-sub">派籌後將自動發送至 POS 打印機</p>
+              </div>
+              <label class="toggle-pill">
+                <input id="quick-autoprint-toggle" type="checkbox" checked />
+                <span>自動打印</span>
+              </label>
+            </div>
+
+            <div id="category-buttons" class="cat-list"></div>
+
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-label">現正輪候</div>
+                <div id="stat-issue-waiting" class="stat-value amber">0</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">現正叫號</div>
+                <div id="stat-issue-calling" class="stat-value">--</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">今日已派</div>
+                <div id="stat-issue-total" class="stat-value muted">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Live Thermal Ticket Preview -->
+          <div>
+            <div class="preview-shell">
+              <div class="preview-top">
+                <span class="preview-label">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>
+                  籌號熱感紙預覽
+                </span>
+                <span id="preview-paper-badge" class="paper-badge">58mm</span>
+              </div>
+
+              <div class="receipt-wrap">
+                <div id="ticket-preview-card" class="receipt-paper">
+                  <div id="preview-logo-wrap" class="receipt-logo-wrap">
+                    <img id="preview-logo-img" src="" alt="花莉廚房 Logo" />
+                  </div>
+                  <div id="preview-shop" class="receipt-shop">FINALLY · 花莉廚房</div>
+                  <div id="preview-category" class="receipt-cat">1–2 人枱</div>
+
+                  <div class="receipt-dashed"></div>
+
+                  <div class="receipt-num-label">輪候籌號</div>
+                  <div id="preview-number" class="receipt-num mono">A001</div>
+
+                  <div class="receipt-dashed"></div>
+
+                  <div class="receipt-meta">
+                    <div class="receipt-meta-row">
+                      <span class="receipt-meta-key">日期：</span>
+                      <span id="preview-date" class="receipt-meta-val mono">2026-12-23</span>
+                    </div>
+                    <div class="receipt-meta-row">
+                      <span class="receipt-meta-key">時間：</span>
+                      <span id="preview-time" class="receipt-meta-val mono">09:00:00</span>
+                    </div>
+                    <div class="receipt-meta-row">
+                      <span class="receipt-meta-key">前方等待：</span>
+                      <span id="preview-ahead" class="receipt-meta-val">0 組</span>
+                    </div>
+                  </div>
+
+                  <div class="receipt-dashed"></div>
+
+                  <div id="preview-footer" class="receipt-footer">過號請重新取籌，多謝惠顧</div>
+                </div>
+              </div>
+
+              <div class="preview-actions">
+                <button id="btn-print-current" type="button" class="btn btn-dark">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+                  <span>打印此籌號</span>
+                </button>
+                <button id="btn-download-png" type="button" class="btn btn-white">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                  <span>存成圖片</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- TAB 2: QUEUE MANAGEMENT -->
+      <section id="tab-manage" class="tab-panel hidden section-stack">
+
+        <div class="calling-banner">
+          <div class="calling-top">
+            <span class="calling-label">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              現正叫號
+            </span>
+            <button id="btn-call-next-any" type="button" class="btn btn-amber">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="m12 16 4-4-4-4"/></svg>
+              <span>叫下一位</span>
+            </button>
+          </div>
+
+          <div class="calling-body">
+            <div>
+              <div id="calling-number" class="calling-number mono">--</div>
+              <div id="calling-meta" class="calling-meta">目前未有叫號紀錄</div>
+            </div>
+            <div id="calling-actions" class="calling-actions">
+              <button id="btn-announce-again" type="button" class="btn btn-slate" disabled>
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+                <span>語音重叫</span>
+              </button>
+              <button id="btn-mark-seated" type="button" class="btn btn-emerald" disabled>
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>已入座</span>
+              </button>
+              <button id="btn-mark-skipped" type="button" class="btn btn-rose" disabled>
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                <span>過號</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-group">
+            <button type="button" data-filter="waiting" class="filter-btn active">輪候中 (<span id="count-waiting">0</span>)</button>
+            <button type="button" data-filter="all" class="filter-btn">全部 (<span id="count-all">0</span>)</button>
+            <button type="button" data-filter="seated" class="filter-btn">已入座 (<span id="count-seated">0</span>)</button>
+            <button type="button" data-filter="skipped" class="filter-btn">已過號 (<span id="count-skipped">0</span>)</button>
+          </div>
+          <button id="btn-reset-queue" type="button" class="reset-btn">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>重置今日籌號</span>
+          </button>
+        </div>
+
+        <div id="queue-list" class="queue-list"></div>
+      </section>
+
+      <!-- TAB 3: POS PRINTER & SETTINGS -->
+      <section id="tab-settings" class="tab-panel hidden section-stack">
+
+        <!-- Printer Connection Mode Card -->
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">
+              <svg class="icon icon-lg" style="color: var(--amber-500)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+              <span>POS 打印機連接方式</span>
+            </h2>
+            <button id="btn-test-print" type="button" class="btn btn-amber" style="padding: 6px 12px;">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span>測試打印</span>
+            </button>
+          </div>
+
+          <div class="print-modes-grid">
+            <button type="button" data-print-mode="bluetooth" class="print-mode-btn">
+              <div class="mode-head">
+                <span>藍牙 BLE 直連</span>
+                <svg class="icon" style="color: var(--blue-600)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>
+              </div>
+              <p class="mode-desc">Android Chrome / iOS Bluefy 直接連線直送 ESC/POS 指令</p>
+            </button>
+
+            <button type="button" data-print-mode="rawbt" class="print-mode-btn">
+              <div class="mode-head">
+                <span>RawBT 橋接</span>
+                <svg class="icon" style="color: var(--emerald-600)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+              </div>
+              <p class="mode-desc">Android 專用，支援傳統藍牙 SPP / USB / Wi-Fi POS 機</p>
+            </button>
+
+            <button type="button" data-print-mode="browser" class="print-mode-btn">
+              <div class="mode-head">
+                <span>系統 / 瀏覽器列印</span>
+                <svg class="icon" style="color: var(--slate-700)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1"/><polygon points="12 15 17 21 7 21 12 15"/></svg>
+              </div>
+              <p class="mode-desc">適用 Android 列印服務、iPhone AirPrint 或即時預覽</p>
+            </button>
+          </div>
+
+          <div id="ble-controls" class="info-panel blue hidden">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+              <div>
+                <div style="font-weight:700;">藍牙打印機狀態：<span id="ble-device-name" style="color:var(--blue-700);">尚未連線</span></div>
+                <p style="font-size:11px; margin-top:2px; opacity:0.85;">於 GitHub Pages（HTTPS）開啟後，按「搜尋並連線」配對藍牙熱感機即可一鍵發送 ESC/POS 指令。</p>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button id="btn-ble-connect" type="button" class="btn btn-blue">搜尋並連線</button>
+                <button id="btn-ble-disconnect" type="button" class="btn btn-soft-rose hidden">中斷連線</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="rawbt-controls" class="info-panel emerald hidden">
+            <div style="font-weight:700;">Android RawBT 模式已啟用</div>
+            <p style="font-size:11px; margin-top:4px; line-height:1.5;">點擊打印時會透過 <code style="background:var(--emerald-100); padding:1px 4px; border-radius:4px;">rawbt:base64,...</code> 自動傳送繁體中文 ESC/POS 籌號至手機上的 RawBT App，支援傳統藍牙 (SPP)、USB OTG 及 Wi-Fi POS 打印機。</p>
+          </div>
+
+          <div class="form-grid-2" style="padding-top:12px; border-top:1px solid var(--slate-100);">
+            <div>
+              <label for="setting-paper-width" class="field-label">熱感紙闊度</label>
+              <select id="setting-paper-width" class="field-select">
+                <option value="58">58mm 標準細紙（384px）</option>
+                <option value="80">80mm 寬幅收據紙（576px）</option>
+              </select>
+            </div>
+            <div>
+              <label for="setting-escpos-format" class="field-label">ESC/POS 編碼模式</label>
+              <select id="setting-escpos-format" class="field-select">
+                <option value="raster">圖像光柵模式（支援繁體中文及 Logo）</option>
+                <option value="ascii">純文字指令（僅英文與數字，最快）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="check-row">
+            <label class="check-label">
+              <input id="setting-autocut" type="checkbox" checked />
+              <span>打印後自動切紙（GS V）</span>
+            </label>
+            <label class="check-label">
+              <input id="setting-autoprint" type="checkbox" checked />
+              <span>取籌後自動打印</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Shop & Queue Customization Card -->
+        <div class="card">
+          <h2 class="card-title">
+            <svg class="icon icon-lg" style="color: var(--amber-500)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>
+            <span>店舖與排隊設定</span>
+          </h2>
+
+          <!-- Restaurant Logo Controls -->
+          <div class="info-panel slate">
+            <div class="logo-settings-row">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div class="logo-thumb-box">
+                  <img id="settings-logo-preview" src="" alt="目前餐廳 Logo" />
+                </div>
+                <div>
+                  <div style="font-size:12px; font-weight:700; color:var(--slate-900);">餐廳 Logo（花莉廚房 · 去背透明版）</div>
+                  <p style="font-size:11px; color:var(--slate-500); margin-top:2px;">已永久內嵌於網頁中，載入快速並支援熱感紙高清打印。</p>
+                </div>
+              </div>
+              <label class="check-label">
+                <input id="setting-show-logo" type="checkbox" checked />
+                <span>印在籌號上</span>
+              </label>
+            </div>
+            <div class="logo-btn-row" id="logo-variant-buttons">
+              <button type="button" data-logo-variant="official" class="logo-variant-btn active">官方原圖（已永久內嵌）</button>
+              <label class="upload-label">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                <span>更換其他 Logo</span>
+                <input id="setting-logo-upload" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div>
+              <label for="setting-shop-name" class="field-label">籌號標題 / 店舖名稱</label>
+              <input id="setting-shop-name" type="text" maxlength="30" class="field-input" placeholder="FINALLY · 花莉廚房" />
+            </div>
+            <div>
+              <label for="setting-queue-mode" class="field-label">排隊組別模式</label>
+              <select id="setting-queue-mode" class="field-select">
+                <option value="multi">多組別（A: 1–2人 / B: 3–4人 / C: 5人+）</option>
+                <option value="single">單一排隊（不分類別，統一派號）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div>
+              <label for="setting-footer-text" class="field-label">籌號底部提示語</label>
+              <input id="setting-footer-text" type="text" maxlength="60" class="field-input" placeholder="過號請重新取籌，多謝惠顧" />
+            </div>
+            <div>
+              <label for="setting-voice" class="field-label">叫號語音播報</label>
+              <select id="setting-voice" class="field-select">
+                <option value="zh-HK">廣東話（香港）</option>
+                <option value="zh-TW">國語 / 普通話</option>
+                <option value="en-US">English</option>
+                <option value="off">關閉語音（僅提示音）</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Daily Auto-Reset Settings -->
+          <div class="info-panel slate" style="display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+              <div>
+                <div style="font-size:12px; font-weight:700; color:var(--slate-900);">每天自動清空數據</div>
+                <p style="font-size:11px; color:var(--slate-500); margin-top:2px;">到達指定時間後，自動清除昨日籌號並重新由 001 起派。</p>
+              </div>
+              <label class="check-label">
+                <input id="setting-autoreset-daily" type="checkbox" checked />
+                <span>啟用自動清空</span>
+              </label>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px solid var(--slate-200);">
+              <label for="setting-autoreset-hour" style="font-size:12px; font-weight:600; color:var(--slate-700);">每日自動清空時間</label>
+              <select id="setting-autoreset-hour" class="field-select" style="width:auto; padding:6px 10px; font-size:12px; font-weight:600;">
+                <option value="0">00:00（午夜）</option>
+                <option value="3">03:00（凌晨）</option>
+                <option value="4">04:00（凌晨）</option>
+                <option value="5">05:00（清晨）</option>
+                <option value="6">06:00（早上）</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end;">
+            <button id="btn-save-settings" type="button" class="btn btn-dark" style="padding: 10px 20px;">儲存設定</button>
+          </div>
+        </div>
+
+        <!-- Mobile Usage Tips -->
+        <div class="info-panel amber">
+          <div style="font-weight:700; font-size:13px;">手機連接 POS 打印機小貼士</div>
+          <ul class="tips-list">
+            <li><strong>Android 手機：</strong>部署上 GitHub Pages 後用 Chrome 打開並按「加到主畫面」；如打印機支援 BLE 低功耗藍牙可直接用「藍牙 BLE 直連」，如屬傳統藍牙 (SPP) 或 USB/Wi-Fi POS 機則建議安裝免費 App <strong>RawBT</strong> 並選「RawBT 橋接」。</li>
+            <li><strong>iPhone (iOS)：</strong>可用「系統列印」（AirPrint），或透過 App Store 下載 <strong>Bluefy</strong> 瀏覽器開啟此網址以使用「藍牙 BLE 直連」。</li>
+            <li><strong>繁體中文與 Logo 打印：</strong>預設採用「圖像光柵模式」，會將花莉廚房去背 Logo、籌號、日期及時間轉成高清點陣圖送往熱感機，無須擔心 POS 機缺字或亂碼。</li>
+          </ul>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Hidden Print Container -->
+  <div id="print-area" class="paper-58"></div>
+
+  <!-- Hidden Canvas for ESC/POS Raster Bitmap Generation -->
+  <canvas id="escpos-canvas" class="hidden"></canvas>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <!-- In-Page Confirm Modal -->
+  <div id="confirm-modal" class="hidden">
+    <div class="modal-box">
+      <div class="modal-body">
+        <div class="modal-icon">
+          <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        </div>
+        <div>
+          <h3 id="modal-title" style="font-size:16px; font-weight:700; color:var(--slate-900);">確認操作</h3>
+          <p id="modal-message" style="font-size:12px; color:var(--slate-600); margin-top:4px; line-height:1.5;">確定要執行此操作嗎？</p>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="modal-cancel" type="button" class="btn btn-soft-slate">取消</button>
+        <button id="modal-confirm" type="button" class="btn btn-rose">確認重置</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'hk_finally_queue_pos_v1';
+      const OFFICIAL_LOGO_SRC = "data:image/png;base64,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";
+
+      const DEFAULT_CATEGORIES_MULTI = [
+        { id: 'A', prefix: 'A', name: '1–2 人枱', desc: '細枱 / 單人或二人', theme: 'theme-amber', iconBg: 'bg-amber', badge: 'badge-amber' },
+        { id: 'B', prefix: 'B', name: '3–4 人枱', desc: '中枱 / 三至四人', theme: 'theme-sky', iconBg: 'bg-sky', badge: 'badge-sky' },
+        { id: 'C', prefix: 'C', name: '5 人以上', desc: '大枱 / 多人聚會', theme: 'theme-emerald', iconBg: 'bg-emerald', badge: 'badge-emerald' }
+      ];
+
+      const DEFAULT_CATEGORIES_SINGLE = [
+        { id: 'Q', prefix: 'A', name: '一般輪候', desc: '不分類別統一排隊取籌', theme: 'theme-amber', iconBg: 'bg-amber', badge: 'badge-amber' }
+      ];
+
+      const DEFAULT_STATE = {
+        dateKey: '',
+        counters: { A: 0, B: 0, C: 0, Q: 0 },
+        tickets: [],
+        currentCallingId: null,
+        selectedPreviewId: null,
+        activeTab: 'issue',
+        activeFilter: 'waiting',
+        settings: {
+          shopName: 'FINALLY · 花莉廚房',
+          footerText: '過號請重新取籌，多謝惠顧',
+          queueMode: 'multi',
+          printMode: 'browser',
+          paperWidth: '58',
+          escposFormat: 'raster',
+          autoCut: true,
+          autoPrint: true,
+          voiceLang: 'zh-HK',
+          logoVariant: 'official',
+          customLogoDataUrl: '',
+          showLogoOnTicket: true,
+          autoResetDaily: true,
+          autoResetHour: 0
+        }
+      };
+
+      const BLE_PRINTER_SERVICES = [
+        '000018f0-0000-1000-8000-00805f9b34fb',
+        '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+        'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+        '0000ff00-0000-1000-8000-00805f9b34fb',
+        '0000ae30-0000-1000-8000-00805f9b34fb',
+        '0000fee7-0000-1000-8000-00805f9b34fb'
+      ];
+
+      let state = loadState();
+      let bleDevice = null;
+      let bleCharacteristic = null;
+      let pendingConfirmCallback = null;
+      let cachedCanvasLogo = null;
+      let cachedCanvasLogoSrc = '';
+
+      function pad2(n) { return String(n).padStart(2, '0'); }
+      function pad3(n) { return String(n).padStart(3, '0'); }
+
+      function formatDate(d) {
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      }
+
+      function formatTime(d) {
+        return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+      }
+
+      function formatChineseDateTime(d) {
+        const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+        return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 (' + weekdays[d.getDay()] + ') ' + formatTime(d);
+      }
+
+      function getActiveCategories() {
+        return state.settings.queueMode === 'single' ? DEFAULT_CATEGORIES_SINGLE : DEFAULT_CATEGORIES_MULTI;
+      }
+
+      function getBusinessDayKey(dateObj, resetHour) {
+        const d = new Date(dateObj.getTime());
+        const hr = Number(resetHour) || 0;
+        if (d.getHours() < hr) {
+          d.setDate(d.getDate() - 1);
+        }
+        return formatDate(d);
+      }
+
+      function loadState() {
+        const todayKey = getBusinessDayKey(new Date(), 0);
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            const merged = Object.assign({}, DEFAULT_STATE, parsed, {
+              settings: Object.assign({}, DEFAULT_STATE.settings, parsed.settings || {}),
+              counters: Object.assign({}, DEFAULT_STATE.counters, parsed.counters || {})
+            });
+            if (!merged.dateKey) merged.dateKey = todayKey;
+            return merged;
+          }
+        } catch (err) {
+          // Ignore restricted storage errors
+        }
+        return Object.assign({}, DEFAULT_STATE, {
+          dateKey: todayKey,
+          counters: { A: 0, B: 0, C: 0, Q: 0 },
+          tickets: [],
+          settings: Object.assign({}, DEFAULT_STATE.settings)
+        });
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Ignore quota errors
+        }
+      }
+
+      function checkAndPerformDailyReset(silent) {
+        if (!state.settings.autoResetDaily) return false;
+        const currentKey = getBusinessDayKey(new Date(), state.settings.autoResetHour);
+        if (!state.dateKey) {
+          state.dateKey = currentKey;
+          saveState();
+          return false;
+        }
+        if (state.dateKey !== currentKey) {
+          const hadData = state.tickets.length > 0 || Object.values(state.counters).some(function (v) { return v > 0; });
+          state.counters = { A: 0, B: 0, C: 0, Q: 0 };
+          state.tickets = [];
+          state.currentCallingId = null;
+          state.selectedPreviewId = null;
+          state.dateKey = currentKey;
+          saveState();
+          if (!silent) {
+            renderAll();
+            if (hadData) {
+              showToast('已踏入新一日，系統已自動清空昨日籌號並重置至 001', 'info');
+            }
+          }
+          return true;
+        }
+        return false;
+      }
+
+      function getCurrentLogoUrl() {
+        if (state.settings.logoVariant === 'custom' && state.settings.customLogoDataUrl) {
+          return state.settings.customLogoDataUrl;
+        }
+        return OFFICIAL_LOGO_SRC;
+      }
+
+      function preloadCanvasSafeLogo() {
+        const url = getCurrentLogoUrl();
+        if (!url) {
+          cachedCanvasLogo = null;
+          cachedCanvasLogoSrc = '';
+          return;
+        }
+        if (cachedCanvasLogoSrc === url && cachedCanvasLogo) return;
+        const img = new Image();
+        img.onload = function () {
+          cachedCanvasLogo = img;
+          cachedCanvasLogoSrc = url;
+        };
+        img.onerror = function () {
+          cachedCanvasLogo = null;
+          cachedCanvasLogoSrc = '';
+        };
+        img.src = url;
+      }
+
+      function showToast(message, type) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const el = document.createElement('div');
+        const cls = type === 'error' ? 'toast-error' : type === 'success' ? 'toast-success' : 'toast-info';
+        el.className = 'toast-item ' + cls;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(function () { el.remove(); }, 250);
+        }, 2800);
+      }
+
+      function openConfirmModal(title, message, confirmLabel, onConfirm) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-message').textContent = message;
+        document.getElementById('modal-confirm').textContent = confirmLabel || '確認';
+        pendingConfirmCallback = onConfirm;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      }
+
+      function closeConfirmModal() {
+        document.getElementById('confirm-modal').classList.add('hidden');
+        pendingConfirmCallback = null;
+      }
+
+      function playChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          [659.25, 880].forEach(function (freq, idx) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.16 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.16);
+            osc.stop(now + idx * 0.16 + 0.36);
+          });
+        } catch (err) {
+          // Ignore audio restriction
+        }
+      }
+
+      function announceTicket(ticket) {
+        playChime();
+        if (!ticket || state.settings.voiceLang === 'off') return;
+        if (!('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const spokenCode = ticket.code.split('').join(' ');
+          let text = '';
+          if (state.settings.voiceLang === 'zh-HK') {
+            text = '請 ' + spokenCode + ' 號顧客準備入座';
+          } else if (state.settings.voiceLang === 'zh-TW') {
+            text = '請 ' + spokenCode + ' 號貴賓準備入座';
+          } else {
+            text = 'Ticket number ' + spokenCode + ', please proceed to the counter.';
+          }
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = state.settings.voiceLang;
+          utter.rate = 0.92;
+          setTimeout(function () {
+            window.speechSynthesis.speak(utter);
+          }, 260);
+        } catch (err) {
+          // Ignore speech errors
+        }
+      }
+
+      function issueTicket(catId) {
+        checkAndPerformDailyReset(true);
+        const categories = getActiveCategories();
+        const cat = categories.find(function (c) { return c.id === catId; }) || categories[0];
+        const now = new Date();
+        const today = formatDate(now);
+
+        state.dateKey = getBusinessDayKey(now, state.settings.autoResetHour);
+        state.counters[cat.id] = (state.counters[cat.id] || 0) + 1;
+        const seq = state.counters[cat.id];
+        const code = cat.prefix + pad3(seq);
+
+        const waitingAhead = state.tickets.filter(function (t) {
+          return t.categoryId === cat.id && t.status === 'waiting';
+        }).length;
+
+        const ticket = {
+          id: 'tk_' + now.getTime() + '_' + seq,
+          code: code,
+          categoryId: cat.id,
+          categoryName: cat.name,
+          date: today,
+          time: formatTime(now),
+          timestamp: now.getTime(),
+          aheadAtIssue: waitingAhead,
+          status: 'waiting'
+        };
+
+        state.tickets.unshift(ticket);
+        state.selectedPreviewId = ticket.id;
+        saveState();
+        renderAll();
+
+        showToast('已派發籌號 ' + ticket.code + '（' + ticket.time + '）', 'success');
+
+        if (state.settings.autoPrint) {
+          printTicket(ticket);
+        }
+      }
+
+      function callTicket(ticketId) {
+        const target = state.tickets.find(function (t) { return t.id === ticketId; });
+        if (!target) return;
+
+        state.tickets.forEach(function (t) {
+          if (t.status === 'calling' && t.id !== target.id) {
+            t.status = 'waiting';
+          }
+        });
+
+        target.status = 'calling';
+        state.currentCallingId = target.id;
+        saveState();
+        renderAll();
+        announceTicket(target);
+        showToast('現正叫號：' + target.code, 'info');
+      }
+
+      function callNextWaiting() {
+        const waiting = state.tickets.filter(function (t) { return t.status === 'waiting'; });
+        if (waiting.length === 0) {
+          showToast('目前沒有輪候中的籌號', 'info');
+          return;
+        }
+        callTicket(waiting[waiting.length - 1].id);
+      }
+
+      function updateTicketStatus(ticketId, newStatus) {
+        const target = state.tickets.find(function (t) { return t.id === ticketId; });
+        if (!target) return;
+        target.status = newStatus;
+        if (state.currentCallingId === ticketId && (newStatus === 'seated' || newStatus === 'skipped')) {
+          state.currentCallingId = null;
+        }
+        saveState();
+        renderAll();
+        const label = newStatus === 'seated' ? '已標記入座' : newStatus === 'skipped' ? '已標記過號' : '已更新狀態';
+        showToast(target.code + ' ' + label, 'success');
+      }
+
+      function getPreviewTicket() {
+        if (state.selectedPreviewId) {
+          const found = state.tickets.find(function (t) { return t.id === state.selectedPreviewId; });
+          if (found) return found;
+        }
+        if (state.tickets.length > 0) return state.tickets[0];
+        const now = new Date();
+        const firstCat = getActiveCategories()[0];
+        return {
+          id: 'sample',
+          code: firstCat.prefix + '001',
+          categoryId: firstCat.id,
+          categoryName: firstCat.name,
+          date: formatDate(now),
+          time: formatTime(now),
+          aheadAtIssue: 0,
+          isSample: true
+        };
+      }
+
+      // =========================================================
+      // POS THERMAL PRINTING ENGINE
+      // =========================================================
+
+      function drawDashedLine(ctx, x1, y, x2) {
+        ctx.save();
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.moveTo(x1, y);
+        ctx.lineTo(x2, y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function renderTicketToCanvas(ticket) {
+        const paperWidth = state.settings.paperWidth === '80' ? 576 : 384;
+        const canvas = document.getElementById('escpos-canvas');
+        const ctx = canvas.getContext('2d');
+        const scale = paperWidth === 576 ? 1.35 : 1;
+
+        const hasCanvasLogo = !!(state.settings.showLogoOnTicket && cachedCanvasLogo && cachedCanvasLogo.complete && cachedCanvasLogo.naturalWidth > 0);
+        const logoH = hasCanvasLogo ? Math.round(110 * scale) : 0;
+        const height = Math.round(435 * scale) + (hasCanvasLogo ? logoH + Math.round(14 * scale) : 0);
+        canvas.width = paperWidth;
+        canvas.height = height;
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, paperWidth, height);
+        ctx.fillStyle = '#000000';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+
+        const cx = paperWidth / 2;
+        let y = Math.round(16 * scale);
+
+        if (hasCanvasLogo) {
+          const ratio = cachedCanvasLogo.naturalWidth / cachedCanvasLogo.naturalHeight;
+          const drawH = logoH;
+          const drawW = Math.min(paperWidth - Math.round(40 * scale), Math.round(drawH * ratio));
+          ctx.drawImage(cachedCanvasLogo, Math.round(cx - drawW / 2), y, drawW, drawH);
+          y += drawH + Math.round(12 * scale);
+        }
+
+        ctx.font = 'bold ' + Math.round(24 * scale) + 'px "PingFang HK", "Noto Sans CJK TC", sans-serif';
+        ctx.fillText(state.settings.shopName || 'FINALLY · 花莉廚房', cx, y, paperWidth - 20);
+        y += Math.round(34 * scale);
+
+        ctx.font = 'bold ' + Math.round(18 * scale) + 'px "PingFang HK", "Noto Sans CJK TC", sans-serif';
+        ctx.fillText(ticket.categoryName || '', cx, y, paperWidth - 20);
+        y += Math.round(28 * scale);
+
+        drawDashedLine(ctx, 12, y, paperWidth - 12);
+        y += Math.round(16 * scale);
+
+        ctx.font = 'bold ' + Math.round(16 * scale) + 'px "PingFang HK", "Noto Sans CJK TC", sans-serif';
+        ctx.fillText('輪 候 籌 號', cx, y);
+        y += Math.round(24 * scale);
+
+        ctx.font = '900 ' + Math.round(86 * scale) + 'px monospace';
+        ctx.fillText(ticket.code, cx, y, paperWidth - 16);
+        y += Math.round(98 * scale);
+
+        drawDashedLine(ctx, 12, y, paperWidth - 12);
+        y += Math.round(18 * scale);
+
+        ctx.textAlign = 'left';
+        const padX = Math.round(18 * scale);
+        ctx.font = 'bold ' + Math.round(18 * scale) + 'px monospace';
+        ctx.fillText('日期：' + ticket.date, padX, y);
+        y += Math.round(28 * scale);
+        ctx.fillText('時間：' + ticket.time, padX, y);
+        y += Math.round(28 * scale);
+        ctx.fillText('前方等待：' + (ticket.aheadAtIssue || 0) + ' 組', padX, y);
+        y += Math.round(32 * scale);
+
+        drawDashedLine(ctx, 12, y, paperWidth - 12);
+        y += Math.round(16 * scale);
+
+        ctx.textAlign = 'center';
+        ctx.font = '500 ' + Math.round(16 * scale) + 'px "PingFang HK", "Noto Sans CJK TC", sans-serif';
+        ctx.fillText(state.settings.footerText || '過號請重新取籌，多謝惠顧', cx, y, paperWidth - 20);
+
+        return canvas;
+      }
+
+      function buildEscPosRasterBytes(ticket) {
+        const canvas = renderTicketToCanvas(ticket);
+        const ctx = canvas.getContext('2d');
+        const width = canvas.width;
+        const height = canvas.height;
+        const imgData = ctx.getImageData(0, 0, width, height).data;
+
+        const widthBytes = Math.ceil(width / 8);
+        const rasterData = new Uint8Array(widthBytes * height);
+
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x < width; x++) {
+            const idx = (y * width + x) * 4;
+            const lum = 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
+            if (lum < 160) {
+              rasterData[y * widthBytes + (x >> 3)] |= (0x80 >> (x & 7));
+            }
+          }
+        }
+
+        const header = [
+          0x1B, 0x40,
+          0x1B, 0x61, 0x01,
+          0x1D, 0x76, 0x30, 0x00,
+          widthBytes & 0xFF, (widthBytes >> 8) & 0xFF,
+          height & 0xFF, (height >> 8) & 0xFF
+        ];
+
+        const footer = [0x1B, 0x64, 0x04];
+        if (state.settings.autoCut) {
+          footer.push(0x1D, 0x56, 0x42, 0x00);
+        }
+
+        const total = new Uint8Array(header.length + rasterData.length + footer.length);
+        total.set(header, 0);
+        total.set(rasterData, header.length);
+        total.set(footer, header.length + rasterData.length);
+        return total;
+      }
+
+      function buildEscPosAsciiBytes(ticket) {
+        const enc = new TextEncoder();
+        const chunks = [];
+        const push = function (arr) { chunks.push(new Uint8Array(arr)); };
+        const pushText = function (str) { chunks.push(enc.encode(str)); };
+
+        push([0x1B, 0x40]);
+        push([0x1B, 0x61, 0x01]);
+        push([0x1B, 0x45, 0x01]);
+        pushText('FINALLY QUEUE TICKET\n');
+        push([0x1B, 0x45, 0x00]);
+        pushText('--------------------------------\n');
+        push([0x1D, 0x21, 0x33]);
+        push([0x1B, 0x45, 0x01]);
+        pushText(ticket.code + '\n');
+        push([0x1D, 0x21, 0x00]);
+        push([0x1B, 0x45, 0x00]);
+        pushText('--------------------------------\n');
+        push([0x1B, 0x61, 0x00]);
+        pushText('Date : ' + ticket.date + '\n');
+        pushText('Time : ' + ticket.time + '\n');
+        pushText('Ahead: ' + (ticket.aheadAtIssue || 0) + '\n');
+        push([0x1B, 0x61, 0x01]);
+        pushText('--------------------------------\n');
+        pushText('Thank you for waiting!\n');
+        push([0x1B, 0x64, 0x04]);
+        if (state.settings.autoCut) {
+          push([0x1D, 0x56, 0x42, 0x00]);
+        }
+
+        const totalLen = chunks.reduce(function (s, c) { return s + c.length; }, 0);
+        const out = new Uint8Array(totalLen);
+        let offset = 0;
+        chunks.forEach(function (c) {
+          out.set(c, offset);
+          offset += c.length;
+        });
+        return out;
+      }
+
+      function getEscPosPayload(ticket) {
+        return state.settings.escposFormat === 'ascii'
+          ? buildEscPosAsciiBytes(ticket)
+          : buildEscPosRasterBytes(ticket);
+      }
+
+      function uint8ToBase64(bytes) {
+        let binary = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(binary);
+      }
+
+      async function connectBluetoothPrinter() {
+        if (!navigator.bluetooth) {
+          showToast('此瀏覽器不支援 Web Bluetooth（Android 請用 Chrome，iPhone 請用 Bluefy 或改用系統列印）', 'error');
+          return;
+        }
+        try {
+          showToast('正在搜尋附近的藍牙 POS 打印機...', 'info');
+          const device = await navigator.bluetooth.requestDevice({
+            acceptAllDevices: true,
+            optionalServices: BLE_PRINTER_SERVICES
+          });
+          const server = await device.gatt.connect();
+          const services = await server.getPrimaryServices();
+          let writeChar = null;
+
+          for (let i = 0; i < services.length; i++) {
+            const chars = await services[i].getCharacteristics();
+            for (let j = 0; j < chars.length; j++) {
+              if (chars[j].properties.write || chars[j].properties.writeWithoutResponse) {
+                writeChar = chars[j];
+                break;
+              }
+            }
+            if (writeChar) break;
+          }
+
+          if (!writeChar) {
+            throw new Error('找不到可寫入的藍牙列印通道');
+          }
+
+          bleDevice = device;
+          bleCharacteristic = writeChar;
+          device.addEventListener('gattserverdisconnected', function () {
+            bleDevice = null;
+            bleCharacteristic = null;
+            renderPrinterStatus();
+            showToast('藍牙打印機已中斷連線', 'info');
+          });
+
+          renderPrinterStatus();
+          showToast('已成功連接：' + (device.name || '藍牙打印機'), 'success');
+        } catch (err) {
+          if (err && err.name === 'NotFoundError') {
+            showToast('已取消選擇藍牙裝置', 'info');
+          } else {
+            showToast('藍牙連線失敗：' + (err && err.message ? err.message : '請重試'), 'error');
+          }
+        }
+      }
+
+      function disconnectBluetoothPrinter() {
+        if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
+          bleDevice.gatt.disconnect();
+        }
+        bleDevice = null;
+        bleCharacteristic = null;
+        renderPrinterStatus();
+        showToast('已中斷藍牙打印機連線', 'info');
+      }
+
+      async function sendBytesOverBle(bytes) {
+        if (!bleCharacteristic) {
+          throw new Error('尚未連接藍牙 POS 打印機，請先在設定頁配對連線');
+        }
+        const chunkSize = 128;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+          const slice = bytes.slice(i, i + chunkSize);
+          if (bleCharacteristic.properties.writeWithoutResponse) {
+            await bleCharacteristic.writeValueWithoutResponse(slice);
+          } else {
+            await bleCharacteristic.writeValue(slice);
+          }
+          await new Promise(function (r) { setTimeout(r, 18); });
+        }
+      }
+
+      function sendViaRawBT(bytes) {
+        const b64 = uint8ToBase64(bytes);
+        const link = document.createElement('a');
+        link.href = 'rawbt:base64,' + b64;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function printViaBrowser(ticket) {
+        const printArea = document.getElementById('print-area');
+        printArea.className = state.settings.paperWidth === '80' ? 'paper-80' : 'paper-58';
+        const logoUrl = getCurrentLogoUrl();
+        const logoHtml = (state.settings.showLogoOnTicket && logoUrl)
+          ? '<div style="margin-bottom:6px;"><img src="' + escapeHtml(logoUrl) + '" alt="Logo" style="height:56px;width:auto;max-width:160px;object-fit:contain;margin:0 auto;display:block;filter:grayscale(100%) contrast(140%);" /></div>'
+          : '';
+        printArea.innerHTML =
+          logoHtml +
+          '<div style="font-size:15px;font-weight:700;margin-bottom:2px;">' + escapeHtml(state.settings.shopName || 'FINALLY · 花莉廚房') + '</div>' +
+          '<div style="font-size:12px;margin-bottom:8px;">' + escapeHtml(ticket.categoryName || '') + '</div>' +
+          '<div style="border-top:1px dashed #000;margin:6px 0;"></div>' +
+          '<div style="font-size:11px;letter-spacing:2px;margin-top:4px;">輪候籌號</div>' +
+          '<div style="font-size:46px;font-weight:900;letter-spacing:2px;line-height:1.15;margin:4px 0;font-family:monospace;">' + escapeHtml(ticket.code) + '</div>' +
+          '<div style="border-top:1px dashed #000;margin:6px 0;"></div>' +
+          '<div style="text-align:left;font-size:12px;line-height:1.6;font-family:monospace;padding:0 4px;">' +
+            '<div>日期：' + escapeHtml(ticket.date) + '</div>' +
+            '<div>時間：' + escapeHtml(ticket.time) + '</div>' +
+            '<div>前方等待：' + escapeHtml(String(ticket.aheadAtIssue || 0)) + ' 組</div>' +
+          '</div>' +
+          '<div style="border-top:1px dashed #000;margin:8px 0;"></div>' +
+          '<div style="font-size:11px;line-height:1.4;">' + escapeHtml(state.settings.footerText || '過號請重新取籌，多謝惠顧') + '</div>';
+
+        window.print();
+      }
+
+      async function printTicket(ticket) {
+        if (!ticket) return;
+        const mode = state.settings.printMode;
+        if (mode === 'bluetooth') {
+          if (!bleCharacteristic) {
+            showToast('請先到「打印機設定」連接藍牙 POS 打印機', 'error');
+            switchTab('settings');
+            return;
+          }
+          try {
+            showToast('正在傳送籌號 ' + ticket.code + ' 至藍牙打印機...', 'info');
+            await sendBytesOverBle(getEscPosPayload(ticket));
+            showToast('籌號 ' + ticket.code + ' 已成功打印', 'success');
+          } catch (err) {
+            showToast('藍牙打印失敗：' + (err && err.message ? err.message : '請檢查連線'), 'error');
+          }
+        } else if (mode === 'rawbt') {
+          try {
+            sendViaRawBT(getEscPosPayload(ticket));
+            showToast('已發送籌號 ' + ticket.code + ' 至 RawBT 打印', 'success');
+          } catch (err) {
+            showToast('無法呼叫 RawBT，請確認手機已安裝 RawBT App', 'error');
+          }
+        } else {
+          printViaBrowser(ticket);
+        }
+      }
+
+      function downloadTicketPng(ticket) {
+        const canvas = renderTicketToCanvas(ticket);
+        const url = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'ticket_' + ticket.code + '_' + ticket.date + '.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('已下載籌號圖片 ' + ticket.code + '.png', 'success');
+      }
+
+      // =========================================================
+      // UI RENDERING
+      // =========================================================
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll('.tab-panel').forEach(function (panel) {
+          panel.classList.add('hidden');
+        });
+        const activePanel = document.getElementById('tab-' + tabName);
+        if (activePanel) activePanel.classList.remove('hidden');
+
+        document.querySelectorAll('.nav-tab-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+        });
+      }
+
+      function renderPrinterStatus() {
+        const dot = document.getElementById('printer-status-dot');
+        const label = document.getElementById('printer-status-label');
+        const bleControls = document.getElementById('ble-controls');
+        const rawbtControls = document.getElementById('rawbt-controls');
+        const bleName = document.getElementById('ble-device-name');
+        const btnDisconnect = document.getElementById('btn-ble-disconnect');
+
+        const mode = state.settings.printMode;
+        if (mode === 'bluetooth') {
+          bleControls.classList.remove('hidden');
+          rawbtControls.classList.add('hidden');
+          if (bleDevice && bleCharacteristic) {
+            dot.className = 'status-dot dot-emerald';
+            label.textContent = bleDevice.name || '藍牙已連';
+            bleName.textContent = (bleDevice.name || 'BLE 打印機') + '（已連線）';
+            btnDisconnect.classList.remove('hidden');
+          } else {
+            dot.className = 'status-dot dot-amber';
+            label.textContent = '藍牙未連';
+            bleName.textContent = '尚未連線';
+            btnDisconnect.classList.add('hidden');
+          }
+        } else if (mode === 'rawbt') {
+          bleControls.classList.add('hidden');
+          rawbtControls.classList.remove('hidden');
+          dot.className = 'status-dot dot-emerald';
+          label.textContent = 'RawBT 就緒';
+        } else {
+          bleControls.classList.add('hidden');
+          rawbtControls.classList.add('hidden');
+          dot.className = 'status-dot dot-sky';
+          label.textContent = '系統列印';
+        }
+
+        document.querySelectorAll('.print-mode-btn').forEach(function (btn) {
+          btn.classList.toggle('selected', btn.getAttribute('data-print-mode') === mode);
+        });
+      }
+
+      function renderLogoElements() {
+        const url = getCurrentLogoUrl();
+        const show = !!state.settings.showLogoOnTicket && !!url;
+
+        const headerImg = document.getElementById('header-logo-img');
+        const headerFallback = document.getElementById('header-logo-fallback');
+        const headerWrap = document.getElementById('header-logo-wrap');
+        if (headerImg && headerFallback && headerWrap) {
+          if (url) {
+            headerImg.src = url;
+            headerImg.classList.remove('hidden');
+            headerFallback.classList.add('hidden');
+            headerWrap.classList.remove('fallback-bg');
+          } else {
+            headerImg.classList.add('hidden');
+            headerFallback.classList.remove('hidden');
+            headerWrap.classList.add('fallback-bg');
+          }
+        }
+
+        const previewWrap = document.getElementById('preview-logo-wrap');
+        const previewImg = document.getElementById('preview-logo-img');
+        if (previewWrap && previewImg) {
+          if (show) {
+            previewImg.src = url;
+            previewWrap.classList.remove('hidden');
+          } else {
+            previewWrap.classList.add('hidden');
+          }
+        }
+
+        const settingsPreview = document.getElementById('settings-logo-preview');
+        if (settingsPreview && url) {
+          settingsPreview.src = url;
+        }
+
+        document.querySelectorAll('.logo-variant-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-logo-variant') === state.settings.logoVariant);
+        });
+
+        preloadCanvasSafeLogo();
+      }
+
+      function renderCategoryButtons() {
+        const container = document.getElementById('category-buttons');
+        const categories = getActiveCategories();
+        container.innerHTML = '';
+
+        categories.forEach(function (cat) {
+          const waitingCount = state.tickets.filter(function (t) {
+            return t.categoryId === cat.id && t.status === 'waiting';
+          }).length;
+          const nextNum = cat.prefix + pad3((state.counters[cat.id] || 0) + 1);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cat-btn ' + cat.theme;
+          btn.innerHTML =
+            '<div class="cat-left">' +
+              '<div class="cat-icon-box ' + cat.iconBg + '">' + escapeHtml(cat.prefix) + '</div>' +
+              '<div>' +
+                '<div class="cat-name-row">' +
+                  '<span class="cat-name">' + escapeHtml(cat.name) + '</span>' +
+                  '<span class="cat-badge ' + cat.badge + '">輪候 ' + waitingCount + '</span>' +
+                '</div>' +
+                '<div class="cat-desc">' + escapeHtml(cat.desc) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="cat-right">' +
+              '<div class="cat-next-label">下一個籌</div>' +
+              '<div class="cat-next-num mono">' + escapeHtml(nextNum) + '</div>' +
+            '</div>';
+
+          btn.addEventListener('click', function () {
+            issueTicket(cat.id);
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function renderPreview() {
+        const ticket = getPreviewTicket();
+        renderLogoElements();
+        document.getElementById('header-shop-name').textContent = state.settings.shopName || 'FINALLY · 花莉廚房';
+        document.getElementById('preview-shop').textContent = state.settings.shopName || 'FINALLY · 花莉廚房';
+        document.getElementById('preview-category').textContent = ticket.categoryName || '';
+        document.getElementById('preview-number').textContent = ticket.code;
+        document.getElementById('preview-date').textContent = ticket.date;
+        document.getElementById('preview-time').textContent = ticket.time;
+        document.getElementById('preview-ahead').textContent = (ticket.aheadAtIssue || 0) + ' 組';
+        document.getElementById('preview-footer').textContent = state.settings.footerText || '過號請重新取籌，多謝惠顧';
+        document.getElementById('preview-paper-badge').textContent = state.settings.paperWidth + 'mm';
+
+        const autoToggle = document.getElementById('quick-autoprint-toggle');
+        if (autoToggle) autoToggle.checked = !!state.settings.autoPrint;
+        document.getElementById('auto-print-hint').textContent = state.settings.autoPrint
+          ? '派籌後將自動發送至 POS 打印機'
+          : '僅產生籌號（可於右側手動點擊打印）';
+      }
+
+      function renderQueueManagement() {
+        const waitingTickets = state.tickets.filter(function (t) { return t.status === 'waiting'; });
+        const seatedTickets = state.tickets.filter(function (t) { return t.status === 'seated'; });
+        const skippedTickets = state.tickets.filter(function (t) { return t.status === 'skipped'; });
+        const callingTicket = state.tickets.find(function (t) { return t.id === state.currentCallingId; }) || null;
+
+        document.getElementById('badge-waiting-count').textContent = String(waitingTickets.length);
+        document.getElementById('stat-issue-waiting').textContent = String(waitingTickets.length);
+        document.getElementById('stat-issue-calling').textContent = callingTicket ? callingTicket.code : '--';
+        document.getElementById('stat-issue-total').textContent = String(state.tickets.length);
+
+        document.getElementById('count-waiting').textContent = String(waitingTickets.length);
+        document.getElementById('count-all').textContent = String(state.tickets.length);
+        document.getElementById('count-seated').textContent = String(seatedTickets.length);
+        document.getElementById('count-skipped').textContent = String(skippedTickets.length);
+
+        const callingNumberEl = document.getElementById('calling-number');
+        const callingMetaEl = document.getElementById('calling-meta');
+        const btnAnnounce = document.getElementById('btn-announce-again');
+        const btnSeated = document.getElementById('btn-mark-seated');
+        const btnSkipped = document.getElementById('btn-mark-skipped');
+
+        if (callingTicket) {
+          callingNumberEl.textContent = callingTicket.code;
+          callingMetaEl.textContent = callingTicket.categoryName + ' · 取籌時間 ' + callingTicket.date + ' ' + callingTicket.time;
+          btnAnnounce.disabled = false;
+          btnSeated.disabled = false;
+          btnSkipped.disabled = false;
+        } else {
+          callingNumberEl.textContent = '--';
+          callingMetaEl.textContent = waitingTickets.length > 0 ? '尚有 ' + waitingTickets.length + ' 組輪候中，可點擊「叫下一位」' : '目前未有叫號紀錄';
+          btnAnnounce.disabled = true;
+          btnSeated.disabled = true;
+          btnSkipped.disabled = true;
+        }
+
+        document.querySelectorAll('.filter-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-filter') === state.activeFilter);
+        });
+
+        const listEl = document.getElementById('queue-list');
+        const filtered = state.tickets.filter(function (t) {
+          if (state.activeFilter === 'all') return true;
+          if (state.activeFilter === 'waiting') return t.status === 'waiting' || t.status === 'calling';
+          return t.status === state.activeFilter;
+        });
+
+        if (filtered.length === 0) {
+          listEl.innerHTML =
+            '<div class="empty-box">' +
+              '<div style="font-size:14px; font-weight:600; color:var(--slate-500);">暫時沒有相關籌號紀錄</div>' +
+              '<div style="font-size:12px; margin-top:4px;">前往「取籌派號」分頁即可發放新籌號</div>' +
+            '</div>';
+          return;
+        }
+
+        listEl.innerHTML = '';
+        filtered.forEach(function (t) {
+          const statusMap = {
+            waiting: { text: '輪候中', cls: 'st-waiting' },
+            calling: { text: '叫號中', cls: 'st-calling' },
+            seated: { text: '已入座', cls: 'st-seated' },
+            skipped: { text: '已過號', cls: 'st-skipped' }
+          };
+          const st = statusMap[t.status] || statusMap.waiting;
+
+          const card = document.createElement('div');
+          card.className = 'ticket-card' + (t.status === 'calling' ? ' calling' : '');
+          card.innerHTML =
+            '<div class="ticket-left">' +
+              '<div class="ticket-code-box mono">' + escapeHtml(t.code) + '</div>' +
+              '<div>' +
+                '<div class="ticket-info-row">' +
+                  '<span class="ticket-cat-name">' + escapeHtml(t.categoryName) + '</span>' +
+                  '<span class="status-pill ' + st.cls + '">' + st.text + '</span>' +
+                '</div>' +
+                '<div class="ticket-time mono">' + escapeHtml(t.date + ' ' + t.time) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="ticket-actions">' +
+              '<button type="button" data-action="call" class="btn btn-dark btn-sm">叫號</button>' +
+              '<button type="button" data-action="seat" class="btn btn-soft-emerald btn-sm">入座</button>' +
+              '<button type="button" data-action="skip" class="btn btn-soft-rose btn-sm">過號</button>' +
+              '<button type="button" data-action="reprint" class="btn btn-soft-slate btn-sm">重印</button>' +
+            '</div>';
+
+          card.querySelector('[data-action="call"]').addEventListener('click', function () { callTicket(t.id); });
+          card.querySelector('[data-action="seat"]').addEventListener('click', function () { updateTicketStatus(t.id, 'seated'); });
+          card.querySelector('[data-action="skip"]').addEventListener('click', function () { updateTicketStatus(t.id, 'skipped'); });
+          card.querySelector('[data-action="reprint"]').addEventListener('click', function () {
+            state.selectedPreviewId = t.id;
+            renderPreview();
+            printTicket(t);
+          });
+
+          listEl.appendChild(card);
+        });
+      }
+
+      function syncSettingsForm() {
+        document.getElementById('setting-shop-name').value = state.settings.shopName || '';
+        document.getElementById('setting-footer-text').value = state.settings.footerText || '';
+        document.getElementById('setting-queue-mode').value = state.settings.queueMode || 'multi';
+        document.getElementById('setting-paper-width').value = state.settings.paperWidth || '58';
+        document.getElementById('setting-escpos-format').value = state.settings.escposFormat || 'raster';
+        document.getElementById('setting-autocut').checked = !!state.settings.autoCut;
+        document.getElementById('setting-autoprint').checked = !!state.settings.autoPrint;
+        document.getElementById('setting-voice').value = state.settings.voiceLang || 'zh-HK';
+        document.getElementById('setting-show-logo').checked = !!state.settings.showLogoOnTicket;
+        document.getElementById('setting-autoreset-daily').checked = state.settings.autoResetDaily !== false;
+        document.getElementById('setting-autoreset-hour').value = String(state.settings.autoResetHour || 0);
+      }
+
+      function renderAll() {
+        renderCategoryButtons();
+        renderPreview();
+        renderQueueManagement();
+        renderPrinterStatus();
+        syncSettingsForm();
+      }
+
+      function startClock() {
+        const update = function () {
+          const now = new Date();
+          checkAndPerformDailyReset(false);
+          const el = document.getElementById('live-clock');
+          if (el) el.textContent = formatChineseDateTime(now);
+          if (state.tickets.length === 0) {
+            const pDate = document.getElementById('preview-date');
+            const pTime = document.getElementById('preview-time');
+            if (pDate) pDate.textContent = formatDate(now);
+            if (pTime) pTime.textContent = formatTime(now);
+          }
+        };
+        update();
+        setInterval(update, 1000);
+      }
+
+      function bindEvents() {
+        document.querySelectorAll('.nav-tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            switchTab(btn.getAttribute('data-tab'));
+          });
+        });
+
+        document.getElementById('btn-header-printer').addEventListener('click', function () {
+          switchTab('settings');
+        });
+
+        document.getElementById('quick-autoprint-toggle').addEventListener('change', function (e) {
+          state.settings.autoPrint = e.target.checked;
+          saveState();
+          renderPreview();
+          syncSettingsForm();
+        });
+
+        document.getElementById('btn-print-current').addEventListener('click', function () {
+          printTicket(getPreviewTicket());
+        });
+
+        document.getElementById('btn-download-png').addEventListener('click', function () {
+          downloadTicketPng(getPreviewTicket());
+        });
+
+        document.getElementById('btn-call-next-any').addEventListener('click', callNextWaiting);
+
+        document.getElementById('btn-announce-again').addEventListener('click', function () {
+          const t = state.tickets.find(function (x) { return x.id === state.currentCallingId; });
+          if (t) {
+            announceTicket(t);
+            showToast('已重新播報 ' + t.code, 'info');
+          }
+        });
+
+        document.getElementById('btn-mark-seated').addEventListener('click', function () {
+          if (state.currentCallingId) updateTicketStatus(state.currentCallingId, 'seated');
+        });
+
+        document.getElementById('btn-mark-skipped').addEventListener('click', function () {
+          if (state.currentCallingId) updateTicketStatus(state.currentCallingId, 'skipped');
+        });
+
+        document.querySelectorAll('.filter-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.activeFilter = btn.getAttribute('data-filter');
+            renderQueueManagement();
+          });
+        });
+
+        document.getElementById('btn-reset-queue').addEventListener('click', function () {
+          openConfirmModal(
+            '重置今日籌號',
+            '確定要清除所有今日排隊紀錄，並將各組籌號重新由 001 開始計算嗎？',
+            '確認重置',
+            function () {
+              state.counters = { A: 0, B: 0, C: 0, Q: 0 };
+              state.tickets = [];
+              state.currentCallingId = null;
+              state.selectedPreviewId = null;
+              state.dateKey = getBusinessDayKey(new Date(), state.settings.autoResetHour);
+              saveState();
+              renderAll();
+              showToast('已重置今日所有籌號至 001', 'success');
+            }
+          );
+        });
+
+        document.getElementById('modal-cancel').addEventListener('click', closeConfirmModal);
+        document.getElementById('modal-confirm').addEventListener('click', function () {
+          const cb = pendingConfirmCallback;
+          closeConfirmModal();
+          if (typeof cb === 'function') cb();
+        });
+
+        document.querySelectorAll('.print-mode-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.settings.printMode = btn.getAttribute('data-print-mode');
+            saveState();
+            renderPrinterStatus();
+          });
+        });
+
+        document.getElementById('btn-ble-connect').addEventListener('click', connectBluetoothPrinter);
+        document.getElementById('btn-ble-disconnect').addEventListener('click', disconnectBluetoothPrinter);
+
+        document.getElementById('btn-test-print').addEventListener('click', function () {
+          const now = new Date();
+          printTicket({
+            id: 'test',
+            code: 'A001',
+            categoryName: '測試樣本籌號',
+            date: formatDate(now),
+            time: formatTime(now),
+            aheadAtIssue: 0
+          });
+        });
+
+        document.querySelectorAll('.logo-variant-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.settings.logoVariant = btn.getAttribute('data-logo-variant');
+            saveState();
+            renderLogoElements();
+            showToast('已切換為花莉廚房官方原圖 Logo', 'success');
+          });
+        });
+
+        document.getElementById('setting-show-logo').addEventListener('change', function (e) {
+          state.settings.showLogoOnTicket = e.target.checked;
+          saveState();
+          renderLogoElements();
+        });
+
+        document.getElementById('setting-logo-upload').addEventListener('change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            state.settings.customLogoDataUrl = ev.target.result;
+            state.settings.logoVariant = 'custom';
+            state.settings.showLogoOnTicket = true;
+            saveState();
+            renderLogoElements();
+            syncSettingsForm();
+            showToast('已上傳並離線儲存自訂餐廳 Logo', 'success');
+          };
+          reader.readAsDataURL(file);
+        });
+
+        document.getElementById('btn-save-settings').addEventListener('click', function () {
+          state.settings.shopName = document.getElementById('setting-shop-name').value.trim() || 'FINALLY · 花莉廚房';
+          state.settings.footerText = document.getElementById('setting-footer-text').value.trim() || '過號請重新取籌，多謝惠顧';
+          state.settings.queueMode = document.getElementById('setting-queue-mode').value;
+          state.settings.paperWidth = document.getElementById('setting-paper-width').value;
+          state.settings.escposFormat = document.getElementById('setting-escpos-format').value;
+          state.settings.autoCut = document.getElementById('setting-autocut').checked;
+          state.settings.autoPrint = document.getElementById('setting-autoprint').checked;
+          state.settings.voiceLang = document.getElementById('setting-voice').value;
+          state.settings.autoResetDaily = document.getElementById('setting-autoreset-daily').checked;
+          state.settings.autoResetHour = Number(document.getElementById('setting-autoreset-hour').value) || 0;
+          saveState();
+          renderAll();
+          showToast('設定已儲存', 'success');
+        });
+
+        document.getElementById('setting-paper-width').addEventListener('change', function (e) {
+          state.settings.paperWidth = e.target.value;
+          saveState();
+          renderPreview();
+        });
+
+        document.getElementById('setting-escpos-format').addEventListener('change', function (e) {
+          state.settings.escposFormat = e.target.value;
+          saveState();
+        });
+
+        document.getElementById('setting-autocut').addEventListener('change', function (e) {
+          state.settings.autoCut = e.target.checked;
+          saveState();
+        });
+
+        document.getElementById('setting-autoprint').addEventListener('change', function (e) {
+          state.settings.autoPrint = e.target.checked;
+          saveState();
+          renderPreview();
+        });
+
+        document.getElementById('setting-autoreset-daily').addEventListener('change', function (e) {
+          state.settings.autoResetDaily = e.target.checked;
+          saveState();
+          showToast(e.target.checked ? '已啟用每天自動清空數據' : '已暫停每天自動清空數據', 'info');
+        });
+
+        document.getElementById('setting-autoreset-hour').addEventListener('change', function (e) {
+          state.settings.autoResetHour = Number(e.target.value) || 0;
+          state.dateKey = getBusinessDayKey(new Date(), state.settings.autoResetHour);
+          saveState();
+          showToast('已更新每日自動清空時間為 ' + pad2(state.settings.autoResetHour) + ':00', 'success');
+        });
+      }
+
+      // Initialize App
+      const didAutoResetOnLoad = checkAndPerformDailyReset(true);
+      bindEvents();
+      switchTab(state.activeTab || 'issue');
+      renderAll();
+      startClock();
+      if (didAutoResetOnLoad) {
+        showToast('已踏入新一日，系統已自動清空昨日數據並重置籌號至 001', 'info');
+      }
+    })();
+  </script>
+</body>
+</html>
