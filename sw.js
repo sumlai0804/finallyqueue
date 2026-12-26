@@ -1,12 +1,12 @@
-const CACHE_NAME = 'finally-queue-pwa-v4';
+const CACHE_NAME = 'finally-queue-pwa-v5';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json?v=4',
-  './app-icon-192-v4.png',
-  './app-icon-512-v4.png',
-  './app-icon-maskable-192-v4.png',
-  './app-icon-maskable-512-v4.png'
+  './manifest.json?v=5',
+  './app-icon-192-v5.png',
+  './app-icon-512-v5.png',
+  './app-icon-maskable-192-v5.png',
+  './app-icon-maskable-512-v5.png'
 ];
 
 self.addEventListener('install', (event) => {
