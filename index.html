@@ -2894,7 +2894,7 @@
       // Initialize App
       const didAutoResetOnLoad = checkAndPerformDailyReset(true);
       bindEvents();
-      switchTab(state.activeTab || 'issue');
+      switchTab('issue');
       renderAll();
       startClock();
       if (didAutoResetOnLoad) {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'finally-queue-pwa-v1';
+const CACHE_NAME = 'finally-queue-pwa-v2';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
