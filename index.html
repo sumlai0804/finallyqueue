@@ -7,6 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="FINALLY 排隊" />
   <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>FINALLY · 花莉廚房 現場取籌系統</title>
   <style>
     *, *::before, *::after {
@@ -2878,6 +2881,13 @@
           state.dateKey = getBusinessDayKey(new Date(), state.settings.autoResetHour);
           saveState();
           showToast('已更新每日自動清空時間為 ' + pad2(state.settings.autoResetHour) + ':00', 'success');
+        });
+      }
+
+      // Register PWA Service Worker when hosted on HTTPS (GitHub Pages)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
         });
       }
 

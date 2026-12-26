@@ -1,0 +1,25 @@
+{
+  "name": "FINALLY · 花莉廚房 現場取籌系統",
+  "short_name": "FINALLY 排隊",
+  "description": "FINALLY · 花莉廚房 現場排隊取籌與 Star TSP650II 熱感打印系統",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
